@@ -288,10 +288,11 @@ dart test
 dart pub publish --dry-run
 ```
 
-Without a local Dart SDK, run the same commands in the official image:
+Without a local Dart SDK, run the offline suite with Docker from the repository
+root (the `Dockerfile` uses the official `dart` image, pinned by digest):
 
 ```bash
-docker run --rm -v "$PWD":/work -w /work dart:stable sh -c 'dart pub get && dart test'
+docker build -t zerobounce-dart-test . && docker run --rm --network=none zerobounce-dart-test
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are published to pub.dev by

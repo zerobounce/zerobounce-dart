@@ -18,6 +18,8 @@ coverage/
 Thumbs.db
 
 .github/
+Dockerfile
+.dockerignore
 test/
 tool/
 AGENTS.md

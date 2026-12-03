@@ -68,7 +68,7 @@ jobs:
           dart pub publish --to-archive="$RUNNER_TEMP/package.tar.gz"
           tar -tzf "$RUNNER_TEMP/package.tar.gz" | sort | tee "$RUNNER_TEMP/files.txt"
           grep -qx 'lib/zerobounce_sdk.dart' "$RUNNER_TEMP/files.txt"
-          if grep -E '^(test|tool|\.github|\.dart_tool)/|(^|/)\.env|pubspec\.lock|^AGENTS\.md$' "$RUNNER_TEMP/files.txt"; then
+          if grep -E '^(test|tool|\.github|\.dart_tool)/|(^|/)\.env|pubspec\.lock|^AGENTS\.md$|^Dockerfile$|^\.dockerignore$' "$RUNNER_TEMP/files.txt"; then
             echo "::error::The package archive contains a file that must stay out of it."
             exit 1
           fi
@@ -135,3 +135,20 @@ jobs:
           dart compile exe bin/consumer.dart -o consumer
           ./consumer
           dart compile js bin/consumer.dart -o consumer.js
+
+  # Builds the Dockerfile and runs the offline tests in it with no network, so a broken
+  # image fails here rather than in the shared Docker test run (sdk-docs).
+  docker:
+    name: Docker test image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -t zerobounce-dart-test .
+
+      - name: Run the tests in the image
+        run: docker run --rm --network=none zerobounce-dart-test

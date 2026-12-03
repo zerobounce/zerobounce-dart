@@ -30,7 +30,7 @@ dart test
 dart pub publish --dry-run
 ```
 
-CI (`.github/workflows/sdk_ci.yml`) runs these on Dart 3.4.0 (the floor, after `dart pub downgrade http`) and on the latest stable, and builds a consumer outside the checkout (native and JavaScript). There is no local Dart on the maintainers' Mac: run the commands in the official `dart` image, pinned by digest, with the repository mounted from under `$HOME`.
+CI (`.github/workflows/sdk_ci.yml`) runs these on Dart 3.4.0 (the floor, after `dart pub downgrade http`) and on the latest stable, and builds a consumer outside the checkout (native and JavaScript), and builds the `Dockerfile` and runs `dart test` in it with no network. Without a local Dart: `docker build -t zerobounce-dart-test . && docker run --rm --network=none zerobounce-dart-test` (the official `dart` image, pinned by digest).
 
 ## Conventions
 

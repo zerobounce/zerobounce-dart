@@ -38,3 +38,27 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "06:00"
+      timezone: Europe/Bucharest
+    open-pull-requests-limit: 0
+    # Keep the dart base image on 3.14: Dependabot moves the digest, a person moves
+    # the minor version.
+    ignore:
+      - dependency-name: "dart"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+    labels:
+      - "dependabot-security"
+      - "docker dependencies"
+    groups:
+      docker-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
