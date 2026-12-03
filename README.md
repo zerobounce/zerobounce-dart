@@ -127,6 +127,18 @@ final result = await zb.validateEmail(
 );
 if (result.status == ZBValidateStatus.valid) print('deliverable');
 
+// Domain details. awaitDomainInfo only takes effect with domainInfo: true and
+// can add up to about 30 seconds, so keep the HTTP timeout at 60 s or more
+// (the default is 120 s).
+final info = await zb.validateEmail('someone@example.com',
+    domainInfo: true, awaitDomainInfo: true);
+print(info.domainWebsiteExists); // "true", "false" or "unchecked"
+print(info.domainRegistrantCompanyName); // a name, "not_found" or "unchecked"
+final detected = info.domainDetectedServices; // null when not sent
+for (final service in detected?.services ?? <ZBDetectedService>[]) {
+  print('${service.name} (${service.key}, ${service.category})');
+}
+
 final batch = await zb.validateBatch([
   const ZBBatchEmail('someone@example.com', ipAddress: '99.110.204.1'),
   const ZBBatchEmail('someone.else@example.com'),

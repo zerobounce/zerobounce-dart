@@ -36,8 +36,18 @@ const Map<String, Map<String, Object>> responseFields = {
     'processed_at': 'string',
     'domain_website_exists': 'string',
     'domain_registrant_company_name': 'string',
+    'domain_detected_services': 'DomainDetectedServices',
     'message': 'string',
     'Message': 'string',
+  },
+  'DomainDetectedServices': {
+    'integrations': 'DetectedService[]',
+    'services': 'DetectedService[]',
+  },
+  'DetectedService': {
+    'name': 'string',
+    'key': 'string',
+    'category': 'string',
   },
   'ValidateBatchResponse': {
     'email_batch': 'EmailValidationResult[]',

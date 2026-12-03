@@ -69,6 +69,71 @@ class ZBCredits {
   String toString() => _describe('ZBCredits', {'credits': credits});
 }
 
+/// One service or integration found on the domain (`domain_detected_services`).
+class ZBDetectedService {
+  ZBDetectedService.fromJson(Map<String, Object?> json)
+      : name = _text(json, 'name'),
+        key = _text(json, 'key'),
+        category = _text(json, 'category');
+
+  final String? name;
+  final String? key;
+  final String? category;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZBDetectedService &&
+      other.name == name &&
+      other.key == key &&
+      other.category == category;
+
+  @override
+  int get hashCode => Object.hash(name, key, category);
+
+  @override
+  String toString() => _describe(
+      'ZBDetectedService', {'name': name, 'key': key, 'category': category});
+}
+
+/// The services and integrations found on the domain, sent with
+/// `domainInfo: true`. A list the API leaves out or sends as null is empty.
+class ZBDomainDetectedServices {
+  ZBDomainDetectedServices.fromJson(Map<String, Object?> json)
+      : integrations = _services(json, 'integrations'),
+        services = _services(json, 'services');
+
+  final List<ZBDetectedService> integrations;
+  final List<ZBDetectedService> services;
+
+  static List<ZBDetectedService> _services(_Json json, String key) =>
+      List.unmodifiable([
+        for (final row in (json[key] as List?) ?? const [])
+          ZBDetectedService.fromJson(row as _Json),
+      ]);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZBDomainDetectedServices &&
+      _sameList(other.integrations, integrations) &&
+      _sameList(other.services, services);
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(integrations), Object.hashAll(services));
+
+  @override
+  String toString() => _describe('ZBDomainDetectedServices',
+      {'integrations': integrations, 'services': services});
+}
+
+bool _sameList(List<Object?> a, List<Object?> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
 /// One validated address (`validate`, and each `validatebatch` row).
 ///
 /// A pending greylist request answers with only a message: then [address] and
@@ -102,6 +167,10 @@ class ZBValidateResult {
         domainWebsiteExists = _text(json, 'domain_website_exists'),
         domainRegistrantCompanyName =
             _text(json, 'domain_registrant_company_name'),
+        domainDetectedServices = json['domain_detected_services'] == null
+            ? null
+            : ZBDomainDetectedServices.fromJson(
+                json['domain_detected_services']! as _Json),
         message = _text(json, 'Message') ?? _text(json, 'message'),
         raw = _frozen(json);
 
@@ -133,8 +202,17 @@ class ZBValidateResult {
   final String? city;
   final String? zipcode;
   final String? processedAt;
+
+  /// With `domainInfo: true`: "true", "false" or "unchecked".
   final String? domainWebsiteExists;
+
+  /// With `domainInfo: true`: the registrant company's name, or "not_found" or
+  /// "unchecked".
   final String? domainRegistrantCompanyName;
+
+  /// The services and integrations found on the domain; null unless the API
+  /// sent them (`domainInfo: true`).
+  final ZBDomainDetectedServices? domainDetectedServices;
 
   /// The greylist answer's text (`Message`), when the API sent one.
   final String? message;
@@ -168,6 +246,7 @@ class ZBValidateResult {
         'processedAt': processedAt,
         'domainWebsiteExists': domainWebsiteExists,
         'domainRegistrantCompanyName': domainRegistrantCompanyName,
+        'domainDetectedServices': domainDetectedServices,
         'message': message,
       });
 }

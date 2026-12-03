@@ -6,6 +6,19 @@ adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `validateEmail(awaitDomainInfo:)`: sends `await=true|false` only when set, on
+  GET and POST, never on `validateBatch`. It only takes effect with
+  `domainInfo: true` and can add up to about 30 seconds, so keep the HTTP
+  timeout at 60 seconds or more (the default is 120).
+- `ZBValidateResult.domainDetectedServices` (`ZBDomainDetectedServices` with
+  `integrations` and `services` lists of `ZBDetectedService` `name`, `key` and
+  `category`), null when the API does not send it. Batch rows carry it too.
+- Documents the values of `domainWebsiteExists` and
+  `domainRegistrantCompanyName`: `"true"`, `"false"`, `"unchecked"` and
+  `"not_found"`.
+
 ## [1.0.0] - 2026-11-22
 
 The first release of the ZeroBounce Dart SDK (`zerobounce_sdk` on pub.dev).

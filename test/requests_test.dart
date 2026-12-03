@@ -29,6 +29,7 @@ void main() {
           activityData: false,
           verifyPlus: true,
           domainInfo: false,
+          awaitDomainInfo: true,
           greylistProcessing: true,
           callbackUrl: 'https://example.com/cb');
       expect(queryOf(fake.last), {
@@ -39,9 +40,33 @@ void main() {
         'activity_data': 'false',
         'verify_plus': 'true',
         'domain_info': 'false',
+        'await': 'true',
         'greylist_processing': 'true',
         'callback_url': 'https://example.com/cb',
       });
+    });
+
+    test('sends await only when set, false included, on GET and POST',
+        () async {
+      final (sdk, fake) = sdkAnswering(validated);
+      await sdk.validateEmail('someone@example.com', awaitDomainInfo: false);
+      expect(queryOf(fake.last)['await'], 'false');
+      await sdk.validateEmail('someone@example.com',
+          domainInfo: true, awaitDomainInfo: true, usePost: true);
+      expect(formOf(fake.last)['await'], 'true');
+      expect(formOf(fake.last)['domain_info'], 'true');
+      await sdk.validateEmail('someone@example.com', usePost: true);
+      expect(formOf(fake.last).containsKey('await'), isFalse);
+      await sdk.validateEmail('someone@example.com');
+      expect(queryOf(fake.last).containsKey('await'), isFalse);
+    });
+
+    test('validateBatch never sends await', () async {
+      final (sdk, fake) =
+          sdkAnswering({'email_batch': <Object>[], 'errors': <Object>[]});
+      await sdk.validateBatch([const ZBBatchEmail('someone@example.com')]);
+      expect(fake.last.url.query, isNot(contains('await')));
+      expect((jsonOf(fake.last)! as Map).containsKey('await'), isFalse);
     });
 
     test('sends a form-encoded POST when asked', () async {

@@ -168,9 +168,13 @@ class ZeroBounceSDK {
   ///
   /// Optional settings are sent only when set: [ipAddress], [timeout] (3 to 60
   /// seconds; when met the API answers unknown/greylisted), [activityData],
-  /// [verifyPlus], [domainInfo], [greylistProcessing] and [callbackUrl] (which
-  /// needs `greylistProcessing: true`). [usePost] sends a form-encoded POST
-  /// instead of a GET.
+  /// [verifyPlus], [domainInfo], [awaitDomainInfo], [greylistProcessing] and
+  /// [callbackUrl] (which needs `greylistProcessing: true`). [usePost] sends a
+  /// form-encoded POST instead of a GET.
+  ///
+  /// [awaitDomainInfo] only takes effect with `domainInfo: true`: the API then
+  /// waits for the domain details and can take up to about 30 seconds longer,
+  /// so keep the HTTP timeout at 60 seconds or more (the default is 120).
   Future<ZBValidateResult> validateEmail(
     String email, {
     String? ipAddress,
@@ -178,6 +182,7 @@ class ZeroBounceSDK {
     bool? activityData,
     bool? verifyPlus,
     bool? domainInfo,
+    bool? awaitDomainInfo,
     bool? greylistProcessing,
     String? callbackUrl,
     bool usePost = false,
@@ -200,6 +205,7 @@ class ZeroBounceSDK {
       if (activityData != null) 'activity_data': _bool(activityData),
       if (verifyPlus != null) 'verify_plus': _bool(verifyPlus),
       if (domainInfo != null) 'domain_info': _bool(domainInfo),
+      if (awaitDomainInfo != null) 'await': _bool(awaitDomainInfo),
       if (greylistProcessing != null)
         'greylist_processing': _bool(greylistProcessing),
       if (callbackUrl != null) 'callback_url': callbackUrl,

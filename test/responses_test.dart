@@ -37,6 +37,27 @@ const resultTypes = <String, List<String>>{
   'getInboxPlacementWebhook': ['InboxPlacementWebhookResponse'],
 };
 
+const detectedServicesAnswer = {
+  'address': 'support@example.com',
+  'status': 'invalid',
+  'domain_website_exists': 'true',
+  'domain_registrant_company_name': 'not_found',
+};
+const detectedServices = {
+  'integrations': [
+    {'name': 'Stripe', 'key': 'stripe', 'category': 'Developer & Cloud'},
+  ],
+  'services': [
+    {
+      'name': 'Microsoft 365',
+      'key': 'microsoft_365',
+      'category': 'Productivity & Collaboration'
+    },
+    {'name': 'Loom', 'key': 'loom', 'category': 'Productivity & Collaboration'},
+  ],
+};
+const emptyServices = {'integrations': <Object>[], 'services': <Object>[]};
+
 /// Answers that are not documented examples: nulls, empty strings, values
 /// added later, and the calls the docs give no success sample for.
 final fixtures = <String, List<Object?>>{
@@ -66,6 +87,10 @@ final fixtures = <String, List<Object?>>{
       'Message':
           'Greylist validation still in progress. Please try again later.'
     },
+    {...detectedServicesAnswer, 'domain_detected_services': detectedServices},
+    {...detectedServicesAnswer, 'domain_detected_services': emptyServices},
+    {...detectedServicesAnswer, 'domain_detected_services': null},
+    detectedServicesAnswer,
   ],
   'validateBatch': [
     {
@@ -289,6 +314,67 @@ void main() {
                   .getCredits())
               .credits,
           -1);
+    });
+
+    test('domain_detected_services reads as a typed object, or null', () async {
+      Future<ZBValidateResult> read(Map<String, Object?> body) =>
+          sdkAnswering(body).$1.validateEmail('a@b.c');
+      Map<String, Object?> withServices(Object? value) =>
+          {...detectedServicesAnswer, 'domain_detected_services': value};
+
+      final full =
+          (await read(withServices(detectedServices))).domainDetectedServices!;
+      expect(full.integrations.single.name, 'Stripe');
+      expect(full.integrations.single.key, 'stripe');
+      expect(full.integrations.single.category, 'Developer & Cloud');
+      expect(full.services.map((s) => s.key), ['microsoft_365', 'loom']);
+      expect(full.toString(), contains('ZBDetectedService(name: Stripe'));
+      expect(full,
+          (await read(withServices(detectedServices))).domainDetectedServices);
+      expect(full.hashCode, isA<int>());
+
+      final empty =
+          (await read(withServices(emptyServices))).domainDetectedServices!;
+      expect(empty.integrations, isEmpty);
+      expect(empty.services, isEmpty);
+
+      expect((await read(withServices(null))).domainDetectedServices, isNull);
+      final absent = await read(detectedServicesAnswer);
+      expect(absent.domainDetectedServices, isNull);
+      expect(absent.toString(), contains('domainDetectedServices: null'));
+
+      final (sdk, _) = sdkAnswering({
+        'email_batch': [withServices(detectedServices)],
+        'errors': <Object>[]
+      });
+      final batch = await sdk.validateBatch([const ZBBatchEmail('a@b.c')]);
+      expect(batch.emailBatch.single.domainDetectedServices!.integrations,
+          hasLength(1));
+    });
+
+    test('a wrong-typed domain_detected_services names its path', () async {
+      final cases = <Object, String>{
+        5: '(domain_detected_services)',
+        {'integrations': 'x'}: '(domain_detected_services.integrations)',
+        {
+          'integrations': [
+            {'name': 5}
+          ],
+          'services': <Object>[]
+        }: '(domain_detected_services.integrations[0].name)',
+      };
+      for (final entry in cases.entries) {
+        await expectLater(
+          sdkAnswering({
+            ...detectedServicesAnswer,
+            'domain_detected_services': entry.key
+          }).$1.validateEmail('a@b.c'),
+          throwsA(isA<ZBException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having((e) => e.message, 'message', contains(entry.value))),
+          reason: '${entry.key}',
+        );
+      }
     });
 
     test('the greylist answer is a result with its message', () async {
