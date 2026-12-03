@@ -2,7 +2,7 @@ name: zerobounce_sdk
 description: >-
   Official ZeroBounce Dart SDK: email validation, AI scoring, bulk files, email
   finder and domain search. Pure Dart; works on Flutter, the server and the web.
-version: 1.0.0
+version: 1.1.0
 homepage: https://www.zerobounce.net
 repository: https://github.com/zerobounce/zerobounce-dart
 issue_tracker: https://github.com/zerobounce/zerobounce-dart/issues

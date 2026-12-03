@@ -6,6 +6,8 @@ adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - `validateEmail(awaitDomainInfo:)`: sends `await=true|false` only when set, on
@@ -73,5 +75,6 @@ browser. Requires Dart 3.4 or later.
 - The key is redacted from every error in every spelling the SDK sends or a
   server can echo; a message whose decoded text still holds it is replaced.
 
-[Unreleased]: https://github.com/zerobounce/zerobounce-dart/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/zerobounce/zerobounce-dart/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/zerobounce/zerobounce-dart/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/zerobounce/zerobounce-dart/releases/tag/v1.0.0
