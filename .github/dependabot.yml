@@ -1,4 +1,4 @@
-# Dependabot: security updates only (no version-update PRs).
+# Dependabot: security updates only (no version-update PRs), except the Dockerfile base image digest.
 # Grouped security PRs open weekly on Tuesday morning (Europe/Bucharest).
 # Auto-merge: .github/workflows/dependabot-auto-merge.yml (on PR + Tuesday cron).
 # https://docs.github.com/en/code-security/dependabot/dependabot-security-updates
@@ -39,6 +39,9 @@ updates:
         patterns:
           - "*"
 
+  # The test image base is pinned by digest. Version updates stay on (one PR at a time) so the digest
+  # moves with the dart:3.14 tag; a person moves the minor version. Such PRs are outside a security
+  # group, so dependabot-auto-merge.yml leaves them for a person.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -46,19 +49,11 @@ updates:
       day: tuesday
       time: "06:00"
       timezone: Europe/Bucharest
-    open-pull-requests-limit: 0
-    # Keep the dart base image on 3.14: Dependabot moves the digest, a person moves
-    # the minor version.
+    open-pull-requests-limit: 1
     ignore:
       - dependency-name: "dart"
         update-types:
           - "version-update:semver-major"
           - "version-update:semver-minor"
     labels:
-      - "dependabot-security"
       - "docker dependencies"
-    groups:
-      docker-security:
-        applies-to: security-updates
-        patterns:
-          - "*"

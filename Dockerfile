@@ -1,6 +1,6 @@
 # ZeroBounce Dart SDK – test image (Dart 3.14, the stable lane of CI)
 # The base is pinned by digest (the multi-arch index of dart:3.14); Dependabot moves it.
-FROM dart:3.14@sha256:5785392039a40391f13e9c437676e9801b2457e9345d62d262e00b4ac6c4b591
+FROM dart:3.14@sha256:c2fab5fa611722bc911f4efb2f9d10d2460cd9ce78c47d3a84039833ddd258ef
 
 WORKDIR /app
 

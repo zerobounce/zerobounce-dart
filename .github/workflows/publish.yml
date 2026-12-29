@@ -25,7 +25,7 @@ concurrency:
 
 env:
   # The Dart that builds, tests and uploads the release (the latest stable when pinned).
-  DART_SDK: "3.14.1"
+  DART_SDK: "3.14.5"
 
 jobs:
   validate-tag:
@@ -106,9 +106,10 @@ jobs:
           fi
 
       - name: Set up Dart
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
+          cache: false # a release never uses an SDK restored from the shared Actions cache
 
       - name: Install dependencies
         run: dart pub get
@@ -200,9 +201,10 @@ jobs:
       # setup-dart exchanges this job's OIDC token for a pub.dev token (id-token: write).
       - name: Set up Dart
         if: steps.existing.outputs.published == 'false'
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
+          cache: false # a release never uses an SDK restored from the shared Actions cache
 
       - name: Publish to pub.dev
         if: steps.existing.outputs.published == 'false'
